@@ -28,6 +28,8 @@ extend-immutable-calls = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# リポジトリルートを import パスに追加（bare `pytest` 実行でも backend を解決できる）
+pythonpath = ["."]
 
 [tool.coverage.run]
 source = ["backend"]
