@@ -1,211 +1,131 @@
-# Todoアプリケーション
-このアプリケーションは[PostgreSQLとFastAPIで作るTODOアプリケーション](https://zenn.dev/tirimen/articles/7b5861c40e8a77)のサンプルコードです。<br>
-このアプリケーションはtirimenさんのサンプルコードを元に作成しています。<br>
+# Todo & Time Tracker
 
-## インストール方法
+タスクに**タグ（カテゴリ）を付けて**管理し、**作業時間を計測**して、
+「どのタスク・どのタグに、どれだけ時間を使ったか」を可視化する TODO アプリです。
 
-1. このレポジトリをローカル環境にクローンします。
+コーディング / 文書作成 / 企画 / ビジネス … と業務が多岐にわたる働き方
+（例: FDE = Forward Deployed Engineer）でも、時間の使い方を振り返れます。
 
-## 1. pyenvでのPythonバージョンの指定
+- **バックエンド**: FastAPI + SQLAlchemy (ORM)
+- **フロントエンド**: Streamlit
+- **DB**: 既定は SQLite（clone してすぐ動く）。環境変数で PostgreSQL 等にも切替可能。
 
-指定したいPythonのバージョン（例：3.11.5）をpyenvを使用して指定します。
+もとは [PostgreSQL と FastAPI で作る TODO アプリケーション](https://zenn.dev/tirimen/articles/7b5861c40e8a77) のサンプルを土台に、
+時間計測とタグ集計の機能を追加してリファクタリングしたものです。
+
+## 主な機能
+
+- タスクの追加 / 一覧 / 更新 / 完了 / 削除（ID ベースの REST API）
+- タスクへのタグ付け
+- ワンクリックの**作業タイマー**（開始 / 停止）。同時に走るタイマーは 1 つに制限
+- **ダッシュボード**: タグ別・タスク別の累計作業時間を棒グラフで表示
+
+## セットアップ
 
 ```bash
-pyenv local 3.11.5
-```
-### 1.1 **注：** pyenvに指定したバージョンがない場合は、以下のコマンドでインストールします。
-
-```bash
-pyenv install 3.11.5
-```
-
-## 2. Python仮想環境の作成とアクティベーション
-Pythonの仮想環境を作成します。
-```bash
+# 1. 仮想環境
 python -m venv .venv
-```
-### 2.1 Windowsでのアクティベーション
-- パワーシェルの場合
-```bash
-.venv/Scripts/activate.ps1
-```
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-- コマンドプロンプトの場合
-```bash
-.venv\Scripts\activate.bat
-```
-### 2.2 macOSでのアクティベーション
-
-- 管理者権限の場合
-```bash
-source .venv/bin/activate
-```
-
-- 通常の場合
-```bash
-. .venv/bin/activate
-```
-
-## 3. pipのアップデート
-
-仮想環境内のpipをアップデートします。
-
-```bash
-python -m pip install --upgrade pip
-```
-
-## 4. 必要なパッケージのインストール
-
-```bash
+# 2. 依存パッケージ
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 5. 各ファイルの作成　※git cloneした場合は不要
-```bash
-python setup.py
-```
-## 6. アプリケーションの起動
+## 起動方法
+
+ターミナルを 2 つ開きます。
+
+**1) バックエンド（FastAPI）** — プロジェクト直下で:
 
 ```bash
-FastAPIを起動する
-uvicorn main:app --reload
-```
-
-## 7. アプリケーションの終了
-
-```bash
-deactivate
+uvicorn backend.main:app --reload
 ```
 
-## 8. 使用方法
-PostgreSQLとは
-FastAPIとは
+- API ドキュメント（Swagger UI）: http://127.0.0.1:8000/docs
+- 起動時に SQLite のテーブルが自動作成されます（`todo.db`）。
 
-## ※注意
-macバージョンでは、以下のエラーが発生する場合があります。
+**2) フロントエンド（Streamlit）**:
+
 ```bash
-Installing build dependencies ... done
-
- Getting requirements to build wheel ... error
-
- error: subprocess-exited-with-error
-
-  
-
- × Getting requirements to build wheel did not run successfully.
-
- │ exit code: 1
-
- ╰─&gt; [21 lines of output]
-
-   running egg_info
-
-   writing psycopg2.egg-info/PKG-INFO
-
-   writing dependency_links to psycopg2.egg-info/dependency_links.txt
-
-   writing top-level names to psycopg2.egg-info/top_level.txt
-
-    
-
-   Error: pg_config executable not found.
-
-    
-
-   pg_config is required to build psycopg2 from source. Please add the directory
-
-   containing pg_config to the $PATH or specify the full executable path with the
-
-   option:
-
-    
-
-     python setup.py build_ext --pg-config /path/to/pg_config build ...
-
-    
-
-   or with the pg_config option in 'setup.cfg'.
-
-    
-
-   If you prefer to avoid building psycopg2 from source, please install the PyPI
-
-   'psycopg2-binary' package instead.
-
-    
-
-   For further information please check the 'doc/src/install.rst' file (also at
-
-   &lt;https://www.psycopg.org/docs/install.html&gt;).
-
-    
-
-   [end of output]
-
-  
-
- note: This error originates from a subprocess, and is likely not a problem with pip.
-
-error: subprocess-exited-with-error
-
-× Getting requirements to build wheel did not run successfully.
-
-│ exit code: 1
-
-╰─&gt; See above for output.
-
-note: This error originates from a subprocess, and is likely not a problem with pip.
-```
-その場合は、以下の記事を参考にしてください。
-[【小ネタ】Macにpsycopg2をインストールする時のメモ](https://dev.classmethod.jp/articles/mac-psycopg2-install/)
-
-
-# プロジェクト実施時のメモ
-- バックエンド・フロントエンドは`コマンドプロンプト、パワーシェル、ターミナル`はいずれかのコンソールを１つずつ開く必要がある。
-## 1. バックエンド起動方法(FastAPI)
-- 一つ目の`コマンドプロンプト、パワーシェル、ターミナル`いずれかを開き、バックエンドを起動する。
-### 1.1 プロジェクトフォルダに移動
-```bash
-cd 02_todo_list_tool
-```
-### 1.2 仮想環境の立ち上げ
-- windowsコマンドプロンプト
-```bash
-.venv\Scripts\activate.bat
-```
--  windowsパワーシェル
-```bash
-.venv\Scripts\activate.ps1
-```
--  macOS
-```bash
-. .venv/bin/activate
-```
-### 1.3 BACKENDを起動
-```bash
-uvicorn main:app --reload --app-dir BACKEND
+streamlit run frontend/app.py
 ```
 
-## 2. フロントエンド起動方法(Streamlit)
-- 二つ目の`コマンドプロンプト、パワーシェル、ターミナル`いずれかを開き、フロントエンドを起動する。
-### 2.1 プロジェクトフォルダに移動
+## 開発・テスト
+
+開発用の依存（pytest / ruff / freezegun など）を入れます。
+
 ```bash
-cd 02_todo_list_tool
+pip install -r requirements-dev.txt
 ```
-### 2.2 仮想環境の立ち上げ
-- windowsコマンドプロンプト
+
+**テスト**（既定は SQLite、カバレッジ付き）:
+
 ```bash
-.venv\Scripts\activate.bat
+pytest --cov=backend --cov-report=term-missing
 ```
--  windowsパワーシェル
+
+- 結合テスト（API×DB）＋ `freezegun` による**時間計算の決定的ユニットテスト**を含みます。
+- 環境変数 `TEST_DATABASE_URL` を渡すと、PostgreSQL 等の外部 DB に対して同じテストを実行できます（SQL 方言差の検出用）。
+
+**Lint / Format**（Ruff、設定は `pyproject.toml`）:
+
 ```bash
-.venv\Scripts\activate.ps1
+ruff check .
+ruff format --check .
 ```
--  macOS
+
+## CI
+
+`.github/workflows/ci.yml` で、Pull Request と `main` への push 時に以下を実行します。
+
+- **lint**: `ruff check` + `ruff format --check`
+- **test**: Python 3.11 / 3.12 で SQLite に対して pytest（カバレッジ 90% 下限）
+- **test-postgres**: PostgreSQL 16 サービスコンテナに対して pytest（本番相当 DB での回帰検出）
+
+## API 概要
+
+| メソッド | パス | 説明 |
+| --- | --- | --- |
+| `GET` | `/todos` | 一覧（`?completed=`, `?tag=` で絞り込み） |
+| `POST` | `/todos` | 追加 |
+| `GET` | `/todos/{id}` | 1 件取得 |
+| `PATCH` | `/todos/{id}` | 部分更新（完了フラグなど） |
+| `DELETE` | `/todos/{id}` | 削除 |
+| `POST` | `/todos/{id}/timer/start` | 計測開始 |
+| `POST` | `/todos/{id}/timer/stop` | 計測停止 |
+| `GET` | `/active-timer` | 現在計測中のタイマー |
+| `GET` | `/stats/by-tag` | タグ別の累計時間 |
+| `GET` | `/stats/by-task` | タスク別の累計時間 |
+| `GET` | `/tags` | タグ候補一覧 |
+
+## PostgreSQL を使う場合
+
+環境変数 `DATABASE_URL` を設定するだけで切り替わります。
+
 ```bash
-. .venv/bin/activate
+export DATABASE_URL="postgresql+psycopg2://user:pass@localhost:5432/todo"
+# psycopg2-binary のインストールも必要
+pip install psycopg2-binary
 ```
-### 2.3 FRONTENDを起動
-```bash
-streamlit run FRONTEND/front.py
+
+## ディレクトリ構成
+
+```
+backend/
+  main.py         # FastAPI エントリポイント
+  database.py     # DB 接続（SQLite 既定）
+  models.py       # ORM モデル（Todo / TimeEntry）
+  schemas.py      # Pydantic スキーマ
+  crud.py         # データアクセス・集計ロジック
+  tags.py         # タグのプリセット
+  routers/        # todos / timer / stats
+frontend/
+  app.py          # Streamlit UI（タスク管理＋ダッシュボード）
+tests/            # pytest（結合テスト＋時間計算の決定的テスト）
+.github/workflows/
+  ci.yml          # lint / test / test-postgres
+pyproject.toml    # Ruff・pytest・coverage 設定
+requirements.txt      # 実行用
+requirements-dev.txt  # 開発・テスト・CI 用
 ```

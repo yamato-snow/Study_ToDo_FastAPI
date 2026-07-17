@@ -1,8 +1,14 @@
-python-dotenv
-sqlalchemy
-pydantic
+# --- Backend (FastAPI) ---
 fastapi
-uvicorn
-psycopg2
+uvicorn[standard]
+sqlalchemy>=2.0
+pydantic>=2
+python-dotenv
+
+# PostgreSQL を使う場合のみ必要（デフォルトの SQLite では不要）
+# psycopg2-binary
+
+# --- Frontend (Streamlit) ---
 streamlit
 requests
+pandas

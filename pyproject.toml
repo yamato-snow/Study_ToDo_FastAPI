@@ -1,0 +1,40 @@
+[project]
+name = "todo-time-tracker"
+version = "2.0.0"
+description = "タグ付け・作業時間計測ができる TODO アプリ (FastAPI + Streamlit)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: isort, UP: pyupgrade, B: bugbear
+select = ["E", "W", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI の定石: 引数デフォルトの Depends()/Query()/Path()/Body() を許可
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Body",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# テストの assert 連打や長い記述は許容
+"tests/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# リポジトリルートを import パスに追加（bare `pytest` 実行でも backend を解決できる）
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["backend/__init__.py", "backend/routers/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]
