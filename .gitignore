@@ -4,6 +4,12 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 # Virtual environments
 .venv/
 venv/
