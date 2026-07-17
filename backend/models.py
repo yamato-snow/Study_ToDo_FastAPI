@@ -4,7 +4,8 @@
 - TimeEntry: 1 回の作業セッション（start/stop で打刻）。
   タスクにかけた時間を集計するための基礎データ。
 """
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -13,7 +14,7 @@ from .database import Base
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Todo(Base):

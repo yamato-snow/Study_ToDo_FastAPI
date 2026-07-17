@@ -1,4 +1,5 @@
 """Pydantic v2 スキーマ（リクエスト/レスポンスのデータ形）。"""
+
 from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field

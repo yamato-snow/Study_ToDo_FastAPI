@@ -6,8 +6,9 @@
 起動:
     streamlit run frontend/app.py
 """
+
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 import requests
@@ -31,7 +32,16 @@ def get_tags() -> list[str]:
     try:
         return api("GET", "/tags")["tags"]
     except Exception:
-        return ["コーディング", "文書作成", "企画", "ビジネス", "会議", "調査", "レビュー", "その他"]
+        return [
+            "コーディング",
+            "文書作成",
+            "企画",
+            "ビジネス",
+            "会議",
+            "調査",
+            "レビュー",
+            "その他",
+        ]
 
 
 def fmt_duration(seconds: int | float) -> str:
@@ -48,8 +58,8 @@ def fmt_duration(seconds: int | float) -> str:
 def running_elapsed(started_at: str) -> int:
     started = datetime.fromisoformat(started_at)
     if started.tzinfo is None:
-        started = started.replace(tzinfo=timezone.utc)
-    return int((datetime.now(timezone.utc) - started).total_seconds())
+        started = started.replace(tzinfo=UTC)
+    return int((datetime.now(UTC) - started).total_seconds())
 
 
 # ----------------------------------------------------------------- Sidebar
@@ -104,7 +114,8 @@ if page == "タスク":
             cols = st.columns([5, 2, 2, 2])
             deadline = f" ・期日 {todo['deadline']}" if todo.get("deadline") else ""
             done = "✅ " if todo["completed"] else ""
-            cols[0].markdown(f"**{done}{todo['title']}**  \n`{todo['tag']}` 優先度{todo['priority']}{deadline}")
+            meta = f"`{todo['tag']}` 優先度{todo['priority']}{deadline}"
+            cols[0].markdown(f"**{done}{todo['title']}**  \n{meta}")
 
             if todo["id"] == active_id:
                 if cols[1].button("⏹ 停止", key=f"stop{todo['id']}"):

@@ -51,11 +51,37 @@ uvicorn backend.main:app --reload
 streamlit run frontend/app.py
 ```
 
-## テスト
+## 開発・テスト
+
+開発用の依存（pytest / ruff / freezegun など）を入れます。
 
 ```bash
-pytest
+pip install -r requirements-dev.txt
 ```
+
+**テスト**（既定は SQLite、カバレッジ付き）:
+
+```bash
+pytest --cov=backend --cov-report=term-missing
+```
+
+- 結合テスト（API×DB）＋ `freezegun` による**時間計算の決定的ユニットテスト**を含みます。
+- 環境変数 `TEST_DATABASE_URL` を渡すと、PostgreSQL 等の外部 DB に対して同じテストを実行できます（SQL 方言差の検出用）。
+
+**Lint / Format**（Ruff、設定は `pyproject.toml`）:
+
+```bash
+ruff check .
+ruff format --check .
+```
+
+## CI
+
+`.github/workflows/ci.yml` で、Pull Request と `main` への push 時に以下を実行します。
+
+- **lint**: `ruff check` + `ruff format --check`
+- **test**: Python 3.11 / 3.12 で SQLite に対して pytest（カバレッジ 90% 下限）
+- **test-postgres**: PostgreSQL 16 サービスコンテナに対して pytest（本番相当 DB での回帰検出）
 
 ## API 概要
 
@@ -96,5 +122,10 @@ backend/
   routers/        # todos / timer / stats
 frontend/
   app.py          # Streamlit UI（タスク管理＋ダッシュボード）
-tests/            # pytest
+tests/            # pytest（結合テスト＋時間計算の決定的テスト）
+.github/workflows/
+  ci.yml          # lint / test / test-postgres
+pyproject.toml    # Ruff・pytest・coverage 設定
+requirements.txt      # 実行用
+requirements-dev.txt  # 開発・テスト・CI 用
 ```

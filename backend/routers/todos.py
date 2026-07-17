@@ -1,10 +1,10 @@
 """タスク（Todo）の CRUD エンドポイント。"""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from .. import crud, schemas
 from ..database import get_db
-from ..tags import DEFAULT_TAGS
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 

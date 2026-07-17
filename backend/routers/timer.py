@@ -1,4 +1,5 @@
 """作業時間の計測（タイマー打刻）エンドポイント。"""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 

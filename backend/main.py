@@ -5,6 +5,7 @@
 
 起動後、http://127.0.0.1:8000/docs で Swagger UI が開けます。
 """
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 

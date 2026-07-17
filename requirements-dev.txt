@@ -1,0 +1,9 @@
+# 開発・テスト・CI 用の依存
+-r requirements.txt
+
+pytest
+pytest-cov
+httpx            # FastAPI TestClient が使用
+freezegun        # 時刻を固定した決定的テスト
+ruff             # リンター / フォーマッタ
+psycopg2-binary  # PostgreSQL に対してテストを回す場合（CI の postgres ジョブ）

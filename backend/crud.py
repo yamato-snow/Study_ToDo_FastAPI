@@ -3,7 +3,8 @@
 生 SQL の文字列連結はやめ、SQLAlchemy ORM で表現する
 （＝ SQL インジェクションの余地が無くなる）。
 """
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -12,13 +13,13 @@ from . import models, schemas
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _as_aware(dt: datetime) -> datetime:
     """SQLite から naive で返る datetime を UTC aware に補正する。"""
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
+        return dt.replace(tzinfo=UTC)
     return dt
 
 
@@ -88,9 +89,7 @@ def start_timer(db: Session, todo: models.Todo) -> models.TimeEntry:
 
 def active_timer(db: Session) -> models.TimeEntry | None:
     """現在稼働中のタイマー（無ければ None）。同時稼働は 1 つに制限している。"""
-    return db.scalars(
-        select(models.TimeEntry).where(models.TimeEntry.ended_at.is_(None))
-    ).first()
+    return db.scalars(select(models.TimeEntry).where(models.TimeEntry.ended_at.is_(None))).first()
 
 
 def stop_timer(db: Session, todo: models.Todo) -> models.TimeEntry | None:

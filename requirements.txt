@@ -12,7 +12,3 @@ python-dotenv
 streamlit
 requests
 pandas
-
-# --- Tests ---
-pytest
-httpx

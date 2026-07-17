@@ -1,4 +1,5 @@
 """時間集計エンドポイント（タグ別 / タスク別）。"""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 

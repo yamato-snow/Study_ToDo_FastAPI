@@ -7,6 +7,7 @@ PostgreSQL 等を使いたい場合は環境変数 DATABASE_URL を設定して�
 例:
     DATABASE_URL=postgresql+psycopg2://user:pass@localhost:5432/todo
 """
+
 import os
 from pathlib import Path
 
